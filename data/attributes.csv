@@ -1,4 +1,4 @@
-filename,category,layer_used,pattern,neckline,sleeve_length,material,has_outer_layer_present,color,fit
+filename,category,layer_used,pattern,neckline,sleeve_length,material,has_layer_over_target,color,fit
 MEN-Shirts_Polos-id_00004118-03_1_front.jpg,Shirts_Polos,upper,pure color,lapel,long-sleeve,cotton,no,,
 MEN-Sweaters-id_00005177-03_1_front.jpg,Sweaters,upper,striped,lapel,long-sleeve,cotton,no,,
 MEN-Sweatshirts_Hoodies-id_00007804-15_1_front.jpg,Sweatshirts_Hoodies,upper,pure color,round,long-sleeve,cotton,yes,,

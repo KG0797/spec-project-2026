@@ -4,10 +4,10 @@ DeepFashion-MultiModal label files and pull out the 4 attributes we can
 get automatically: pattern, neckline, sleeve length, material.
 Leaves "color" and "fit" blank for hand-labeling.
 
-Also flags photos where an outer layer exists (outer_fabric/outer_pattern
-isn't NA) as a caution: the shape file's sleeve_length/neckline aren't
-split by layer, so they may describe the outer garment rather than your
-target top underneath it.
+Also flags photos where the TARGET garment has another layer sitting over
+it (has_layer_over_target) as a caution: the shape file's sleeve_length/
+neckline aren't split by layer, so on those rows they may describe the
+layer covering your target garment rather than the target itself.
 """
 
 import os
@@ -84,9 +84,12 @@ def main():
         material = FABRIC_MAP.get(fabric_vals[layer_idx], "unknown")
         pattern = PATTERN_MAP.get(pattern_vals[layer_idx], "unknown")
 
-        # Flag if there's an outer layer on top of an "upper" target garment
+        # Flag if the TARGET garment has another layer sitting over it.
+        # (Only relevant when the target is the "upper" garment: if the
+        # target itself is the "outer" garment, nothing sits over it by
+        # definition, so this is always "no" in that case.)
         outer_fabric_val = fabric_vals[2]
-        has_outer_layer = "yes" if layer_idx == 0 and outer_fabric_val != 7 else "no"
+        has_layer_over_target = "yes" if layer_idx == 0 and outer_fabric_val != 7 else "no"
 
         rows.append({
             "filename": fname,
@@ -96,7 +99,7 @@ def main():
             "neckline": neckline,
             "sleeve_length": sleeve_length,
             "material": material,
-            "has_outer_layer_present": has_outer_layer,
+            "has_layer_over_target": has_layer_over_target,
             "color": "",   # fill in by hand
             "fit": "",     # fill in by hand
         })
