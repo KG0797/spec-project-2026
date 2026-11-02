@@ -1,0 +1,61 @@
+photo_id,filename,category,layer_used,pattern,neckline,sleeve_length,material,fit,top_color,other_colors,old_color,has_layer_over_target,excluded,exclude_reason,fields_corrected
+1,MEN-Shirts_Polos-id_00004118-03_1_front.jpg,Shirts_Polos,upper,pure color,lapel,long-sleeve,cotton,fitted,blue,,blue,no,no,,
+2,MEN-Sweaters-id_00005177-03_1_front.jpg,Shirts_Polos,upper,striped,lapel,long-sleeve,cotton,fitted,blue,,multicolor,no,no,,category: 'Sweaters' -> 'Shirts_Polos'
+3,MEN-Sweatshirts_Hoodies-id_00007804-15_1_front.jpg,Sweatshirts_Hoodies,outer,pure color,,long-sleeve,cotton,loose,yellow,white,yellow,no,no,,neckline: 'round' -> 'NA'
+4,MEN-Tees_Tanks-id_00001021-04_1_front.jpg,Tees_Tanks,upper,color block,round,short-sleeve,cotton,fitted,"black, white",,multicolor,no,no,,
+5,MEN-Tees_Tanks-id_00004698-12_1_front.jpg,Tees_Tanks,upper,pure color,round,sleeveless,cotton,loose,white,,white,no,no,,fitted:'fitted -> loose'
+6,MEN-Tees_Tanks-id_00005569-01_1_front.jpg,Tees_Tanks,upper,pure color,round,short-sleeve,cotton,loose,white,black,white,no,no,,
+7,MEN-Tees_Tanks-id_00007643-01_1_front.jpg,Tees_Tanks,upper,graphic,round,short-sleeve,cotton,fitted,"pink, blue",orange,multicolor,no,no,,
+8,WOMEN-Blouses_Shirts-id_00000024-04_1_front.jpg,Blouses_Shirts,outer,lattice,lapel,medium-sleeve,cotton,loose,"red, white",black,multicolor,no,no,,
+9,WOMEN-Blouses_Shirts-id_00000355-02_1_front.jpg,Tees_Tanks,upper,striped,suspenders,sleeveless,cotton,loose,red,white,multicolor,no,no,,category: 'Blouses_Shirts' -> 'Tees_Tanks'
+10,WOMEN-Blouses_Shirts-id_00001018-05_1_front.jpg,Tees_Tanks,upper,pure color,round,short-sleeve,chiffon,loose,black,,black,no,no,,category: 'Blouses_Shirts' -> 'Tees_Tanks'
+11,WOMEN-Blouses_Shirts-id_00001072-02_1_front.jpg,Blouses_Shirts,upper,graphic,round,medium-sleeve,cotton,loose,blue,"white, black, gray",multicolor,no,no,,color:'blue'->'multicolor'
+12,WOMEN-Blouses_Shirts-id_00001233-03_1_front.jpg,Blouses_Shirts,upper,graphic,round,long-sleeve,chiffon,loose,blue,white,multicolor,no,no,,color:'blue'->'multicolor'
+13,WOMEN-Blouses_Shirts-id_00001325-02_1_front.jpg,Blouses_Shirts,upper,graphic,round,medium-sleeve,cotton,loose,blue,,blue,no,no,,
+14,WOMEN-Blouses_Shirts-id_00001400-02_1_front.jpg,Blouses_Shirts,upper,lattice,V-shape,long-sleeve,cotton,fitted,beige/tan,brown,beige/tan,no,no,,pattern: 'graphic' -> 'lattice'
+15,WOMEN-Blouses_Shirts-id_00001407-02_1_front.jpg,Blouses_Shirts,upper,graphic,V-shape,long-sleeve,cotton,loose,"blue, white",,multicolor,no,no,,
+16,WOMEN-Blouses_Shirts-id_00001419-03_1_front.jpg,Blouses_Shirts,upper,pure color,round,sleeveless,chiffon,loose,pink,,pink,no,no,,pattern: 'graphic' -> 'pure color'
+17,WOMEN-Blouses_Shirts-id_00001910-01_1_front.jpg,Blouses_Shirts,upper,lattice,lapel,long-sleeve,cotton,loose,"white, black",,multicolor,no,no,,
+18,WOMEN-Blouses_Shirts-id_00002078-03_1_front.jpg,Tees_Tanks,upper,floral,suspenders,sleeveless,cotton,fitted,black,"pink, yellow, blue",multicolor,no,no,,pattern: 'graphic' -> 'floral'
+19,WOMEN-Blouses_Shirts-id_00002591-04_1_front.jpg,Blouses_Shirts,upper,floral,round,long-sleeve,chiffon,fitted,white,,white,no,no,,pattern: 'graphic' -> 'floral'
+20,WOMEN-Blouses_Shirts-id_00003382-01_1_front.jpg,Blouses_Shirts,upper,floral,,medium-sleeve,cotton,loose,"blue, white",,multicolor,no,no,,sleeve_length: 'long-sleeve' -> 'medium-sleeve'
+21,WOMEN-Blouses_Shirts-id_00004602-01_1_front.jpg,Blouses_Shirts,upper,pure color,V-shape,medium-sleeve,cotton,fitted,"beige/tan, white",,white,no,no,,
+22,WOMEN-Blouses_Shirts-id_00004897-07_1_front.jpg,Blouses_Shirts,upper,pure color,suspenders,sleeveless,chiffon,fitted,red,,red,no,no,,category: 'Tees_Tanks' -> 'Blouses_Shirts'
+23,WOMEN-Blouses_Shirts-id_00005274-06_1_front.jpg,Blouses_Shirts,upper,pure color,V-shape,medium-sleeve,chiffon,loose,beige/tan,,beige/tan,no,yes,"Labels describe the blouse, but a jacket is draped over the shoulder and the model describes the jacket; the prompt asks about the outermost top.",
+24,WOMEN-Blouses_Shirts-id_00005421-01_1_front.jpg,Blouses_Shirts,upper,lattice,round,sleeveless,cotton,fitted,"black, white",gray,multicolor,no,no,,
+25,WOMEN-Blouses_Shirts-id_00005472-02_1_front.jpg,Blouses_Shirts,upper,pure color,V-shape,sleeveless,chiffon,fitted,blue,,blue,no,no,,
+26,WOMEN-Blouses_Shirts-id_00005482-02_1_front.jpg,Blouses_Shirts,upper,pure color,suspenders,sleeveless,cotton,loose,"beige/tan, white",,white,no,no,,
+27,WOMEN-Blouses_Shirts-id_00006355-01_1_front.jpg,Blouses_Shirts,upper,graphic,V-shape,medium-sleeve,cotton,loose,blue,"green, white",blue,no,no,,sleeve_length: 'long-sleeve' -> 'medium-sleeve'
+28,WOMEN-Blouses_Shirts-id_00006947-03_1_front.jpg,Blouses_Shirts,upper,pure color,V-shape,long-sleeve,chiffon,loose,white,,white,no,no,,
+29,WOMEN-Blouses_Shirts-id_00006982-06_1_front.jpg,Blouses_Shirts,upper,pure color,V-shape,long-sleeve,chiffon,loose,red,,red,no,no,,
+30,WOMEN-Blouses_Shirts-id_00007200-02_1_front.jpg,Blouses_Shirts,upper,pure color,,sleeveless,chiffon,loose,green,,green,no,no,,
+31,WOMEN-Blouses_Shirts-id_00007230-01_1_front.jpg,Blouses_Shirts,upper,graphic,suspenders,sleeveless,cotton,loose,"red, blue","white, black",multicolor,no,no,,
+32,WOMEN-Blouses_Shirts-id_00007410-01_1_front.jpg,Blouses_Shirts,upper,lattice,lapel,long-sleeve,chiffon,loose,"red, blue",white,multicolor,no,no,,
+33,WOMEN-Blouses_Shirts-id_00007489-04_1_front.jpg,Blouses_Shirts,upper,pure color,round,medium-sleeve,chiffon,loose,"red, orange",,red,no,no,,
+34,WOMEN-Blouses_Shirts-id_00007533-03_1_front.jpg,Blouses_Shirts,upper,lattice,lapel,medium-sleeve,cotton,loose,"blue, white","pink, black",multicolor,no,no,,
+35,WOMEN-Blouses_Shirts-id_00007831-02_1_front.jpg,Blouses_Shirts,upper,pure color,suspenders,sleeveless,chiffon,loose,pink,,pink,no,no,,pattern: 'graphic' -> 'pure color'
+36,WOMEN-Cardigans-id_00000613-03_1_front.jpg,Cardigans,outer,graphic,,long-sleeve,cotton,loose,"black, white",gray,multicolor,no,no,,neckline: 'round' -> 'NA'
+37,WOMEN-Cardigans-id_00001542-01_1_front.jpg,Cardigans,outer,pure color,,medium-sleeve,knitted,loose,green,,green,no,no,,neckline: 'round' -> 'NA'
+38,WOMEN-Sweaters-id_00004770-07_1_front.jpg,Sweaters,upper,pure color,V-shape,long-sleeve,knitted,fitted,gray,,gray,no,no,,neckline: 'lapel' -> 'V-shape'; has_layer_over_target: 'yes' -> 'no'
+39,WOMEN-Sweaters-id_00004787-11_1_front.jpg,Sweaters,upper,pure color,round,long-sleeve,knitted,loose,white,,white,no,no,,pattern: 'graphic' -> 'pure color'
+40,WOMEN-Sweaters-id_00006675-11_1_front.jpg,Sweaters,upper,color block,round,long-sleeve,cotton,fitted,black,white,black,no,no,,
+41,WOMEN-Sweatshirts_Hoodies-id_00003551-04_1_front.jpg,Sweatshirts_Hoodies,upper,striped,V-shape,long-sleeve,cotton,loose,"black, white",gray,multicolor,no,no,,
+42,WOMEN-Tees_Tanks-id_00000184-01_1_front.jpg,Tees_Tanks,upper,pure color,round,short-sleeve,cotton,loose,gray,,gray,yes,yes,"Labels describe the inner tee, but an open jacket is worn over it; the prompt asks about the outermost top.",neckline:v-shape -> round
+43,WOMEN-Tees_Tanks-id_00000827-02_1_front.jpg,Tees_Tanks,upper,graphic,round,sleeveless,cotton,fitted,pink,black,pink,no,no,,
+44,WOMEN-Tees_Tanks-id_00001034-02_1_front.jpg,Tees_Tanks,upper,floral,round,sleeveless,cotton,fitted,white,,white,no,no,,pattern: 'graphic' -> 'floral'
+45,WOMEN-Tees_Tanks-id_00001906-03_1_front.jpg,Tees_Tanks,upper,pure color,round,short-sleeve,cotton,loose,"beige/tan, white",,beige/tan,no,no,,
+46,WOMEN-Tees_Tanks-id_00002076-04_1_front.jpg,Tees_Tanks,upper,pure color,round,long-sleeve,cotton,fitted,red,,red,no,no,,
+47,WOMEN-Tees_Tanks-id_00002201-22_1_front.jpg,Tees_Tanks,upper,pure color,suspenders,sleeveless,cotton,fitted,gray,,gray,no,no,,
+48,WOMEN-Tees_Tanks-id_00002216-02_1_front.jpg,Tees_Tanks,upper,graphic,round,short-sleeve,cotton,loose,white,black,multicolor,no,no,,
+49,WOMEN-Tees_Tanks-id_00002516-01_1_front.jpg,Tees_Tanks,upper,color block,round,short-sleeve,cotton,loose,blue,white,multicolor,no,no,,color:'blue'->'multicolor'
+50,WOMEN-Tees_Tanks-id_00002957-03_1_front.jpg,Tees_Tanks,upper,striped,round,medium-sleeve,cotton,loose,"blue, white",,multicolor,no,no,,
+51,WOMEN-Tees_Tanks-id_00003759-05_1_front.jpg,Tees_Tanks,upper,pure color,round,sleeveless,cotton,fitted,white,black,white,no,no,,
+52,WOMEN-Tees_Tanks-id_00004029-05_1_front.jpg,Tees_Tanks,upper,pure color,round,sleeveless,cotton,fitted,black,,black,no,no,,
+53,WOMEN-Tees_Tanks-id_00004153-04_1_front.jpg,Tees_Tanks,upper,pure color,round,sleeveless,cotton,loose,pink,,pink,no,no,,
+54,WOMEN-Tees_Tanks-id_00004222-03_1_front.jpg,Tees_Tanks,upper,pure color,V-shape,short-sleeve,cotton,loose,blue,,blue,no,no,,
+55,WOMEN-Tees_Tanks-id_00005085-03_1_front.jpg,Tees_Tanks,upper,pure color,suspenders,sleeveless,cotton,fitted,blue,,black,no,no,,
+56,WOMEN-Tees_Tanks-id_00005218-02_1_front.jpg,Tees_Tanks,upper,lattice,round,long-sleeve,cotton,fitted,red,"black, blue, yellow, white",red,no,no,,
+57,WOMEN-Tees_Tanks-id_00005596-01_1_front.jpg,Tees_Tanks,upper,striped,,sleeveless,cotton,loose,"black, white",,multicolor,no,no,,
+58,WOMEN-Tees_Tanks-id_00005804-03_1_front.jpg,Tees_Tanks,upper,pure color,,sleeveless,cotton,fitted,"pink, purple",,pink,no,no,,
+59,WOMEN-Tees_Tanks-id_00006607-04_1_front.jpg,Tees_Tanks,upper,pure color,square,sleeveless,cotton,fitted,white,,white,no,no,,neckline: 'round' -> 'square'
+60,WOMEN-Tees_Tanks-id_00007483-05_1_front.jpg,Tees_Tanks,upper,pure color,standing,short-sleeve,cotton,fitted,blue,,blue,no,no,,

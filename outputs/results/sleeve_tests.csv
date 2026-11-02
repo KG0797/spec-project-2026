@@ -1,0 +1,5 @@
+prompt_id,question,n,correct,said_medium-sleeve,said_short-sleeve,said_sleeveless,said_long-sleeve
+followup_sleeve_length,Original options,58,20,10.0,35,12,1
+sleeve_reversed,Options reversed,58,23,4.0,20,4,30
+sleeve_open,No options,58,33,,34,14,10
+memory_sleeve_length,Sees the description,58,33,21.0,8,20,9

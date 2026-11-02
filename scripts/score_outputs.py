@@ -1,44 +1,45 @@
 """
-Score LLaVA outputs against our ground-truth attribute table.  Runs LOCALLY
-(no GPU needed), from inside spec-project-2026/:
+Step 1 of the analysis: score every model answer against data/labels_final.csv.
+Run from the repo root:  python scripts/score_outputs.py
 
-    python scripts/score_outputs.py
+Inputs   data/labels_final.csv, outputs/raw/llava_outputs.jsonl, outputs/raw/llava_tests.jsonl
+Output   outputs/results/scored_rows.csv  (one row per photo x attribute)
 
-Inputs
-  data/attributes_updated.xlsx      ground truth (dataset labels + our color/fit)
-  outputs/llava_outputs.jsonl       what the Colab notebook wrote
-
-Outputs
-  outputs/scoring_review.xlsx
-     - "review"      one row per (photo, attribute): truth, what the first-pass
-                     description said, what the follow-up said, and the status
-                     of each.  Two empty columns let you override the automatic
-                     extraction by hand (fp_override / fu_override).
-     - "summary"     per-attribute numbers (coverage, accuracy, recovery, flips)
-     - "descriptions" the full first-pass text for each photo, for reading
-  The summary is also printed to the terminal.
-
-Manual overrides
-  The auto-extraction is keyword matching, so it will sometimes misread a
-  description (e.g. picks up the color of the pants).  Rows where it is unsure
-  are marked needs_review = yes.  To fix one, type the correct value into
-  fp_override or fu_override (use the same words as the truth column, or
-  "none" for not mentioned / no answer), save, and rerun this script: your
-  overrides are kept and the summary is recomputed.
+Scoring is keyword matching plus the hand-reviewed corrections in DESC_OVERRIDES
+and DESC_COLOR_OVERRIDES below. Each answer is correct, wrong, or none (no answer).
+Color rule: an answer is correct if it names at least one top_color and every
+color it names is in top_color or other_colors.
 """
 
 import json
 import os
 import re
-import sys
 
 import pandas as pd
 
-TRUTH_PATH = "data/attributes_updated.xlsx"
-OUTPUTS_PATH = "outputs/llava_outputs.jsonl"
-REVIEW_PATH = "outputs/scoring_review.xlsx"
+LABELS_PATH = "data/labels_final.csv"
+RAW_PATHS = ["outputs/raw/llava_outputs.jsonl", "outputs/raw/llava_tests.jsonl"]
+SCORED_PATH = "outputs/results/scored_rows.csv"
 
 ATTRIBUTES = ["pattern", "color", "neckline", "sleeve_length", "material", "fit"]
+
+# Hand-reviewed fixes to what keyword matching read from the first-pass description.
+# Key = photo_id. None means the description did not state this attribute for the top.
+DESC_OVERRIDES = {
+    14: {"material": None},        # "leather" describes the pants
+    16: {"material": None},        # "lace-up" is not a material claim
+    19: {"material": None},        # "lace-up"
+    35: {"material": None},        # "lace-up"
+    44: {"material": None},        # "lace-up"
+    38: {"pattern": None},         # "plaid" describes the skirt
+    39: {"pattern": None},         # "plaid" describes the skirt
+    4: {"pattern": "color block"}, # "a black top and a white bottom"
+    7: {"pattern": "graphic"},     # "a pattern of elephants"
+    48: {"pattern": "graphic"},    # "polka dot"
+    11: {"neckline": "other: off the shoulder"},
+}
+# Colors of the top only, for descriptions that also name the color of other clothes.
+DESC_COLOR_OVERRIDES = {12: {"blue"}, 14: {"white"}, 21: {"white"}}
 
 # --------------------------------------------------------------------------
 # Keyword -> canonical value.  Canonical values use exactly the words in our
@@ -114,162 +115,117 @@ def find_values(text, attribute):
     return [v for _, v in sorted(hits)]
 
 
+# Two colors named together for the same garment ("blue and white striped",
+# "red-and-black plaid", "blue, red and black") count as multicolor.
+def names_two_colors(text):
+    words = []
+    for value, patterns in SYNONYMS["color"].items():
+        if value == "multicolor":
+            continue
+        for p in patterns:
+            for m in re.finditer(p, text, re.I):
+                words.append((m.start(), m.end(), value))
+    words.sort()
+    for (s1, e1, v1), (s2, e2, v2) in zip(words, words[1:]):
+        gap = text[e1:s2].lower()
+        if v1 != v2 and gap.strip() in ("and", ",", ", and", "&", "-and-", "-"):
+            return True
+    return False
+
+
 def extract(text, attribute, is_followup):
     """-> (value or None, needs_review bool)."""
+    if attribute == "color" and isinstance(text, str) and names_two_colors(text):
+        return "multicolor", False
     values = find_values(text, attribute)
     if is_followup and not values and isinstance(text, str) and CANNOT_TELL.search(text):
         return None, False
     if not values:
-        # A follow-up that gave words we can't map is worth a human look.
-        return None, bool(is_followup and isinstance(text, str) and text.strip())
+        # A follow-up that gives an answer outside our options (e.g. "Lace")
+        # still counts as an answer -- just not a correct one.
+        if is_followup and isinstance(text, str) and text.strip():
+            return f"other: {text.strip()}", False
+        return None, False
     # Multiple different values: take the first one, but flag it.
     return values[0], len(values) > 1
 
 
 def status(value, truth):
     if value is None:
-        return "not mentioned"
+        return "none"
     return "correct" if value.lower() == str(truth).lower() else "wrong"
 
 
-def load_truth():
-    df = pd.read_excel(TRUTH_PATH)
-    df = df[["filename"] + ATTRIBUTES].copy()
-    return df.set_index("filename")
+def split_colors(text):
+    return {c.strip() for c in str(text).split(",") if c.strip() and c.strip() != "nan"}
 
 
-def load_outputs():
-    by_image = {}
-    with open(OUTPUTS_PATH) as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            rec = json.loads(line)
-            by_image.setdefault(rec["filename"], {})[rec["prompt_id"]] = rec["response"]
-    return by_image
+def named_colors(text):
+    return {v for v in find_values(text, "color") if v != "multicolor"}
 
 
-def load_overrides():
-    if not os.path.exists(REVIEW_PATH):
-        return {}
-    old = pd.read_excel(REVIEW_PATH, sheet_name="review")
-    keep = {}
-    for _, r in old.iterrows():
-        o = {}
-        for col in ("fp_override", "fu_override"):
-            v = r.get(col)
-            if isinstance(v, str) and v.strip():
-                o[col] = v.strip()
-        if o:
-            keep[(r["filename"], r["attribute"])] = o
-    return keep
+def color_status(names, top, other):
+    if not names:
+        return "none"
+    return "correct" if names & top and names <= (top | other) else "wrong"
 
 
-def apply_override(raw):
-    return None if raw.lower() in ("none", "no", "not mentioned", "no answer", "cannot tell") else raw
+def score_followup(text, attribute, truth):
+    """truth is a label, or (top colors, other colors) for color."""
+    if attribute == "color":
+        names = named_colors(text)
+        if not names:
+            return "none" if CANNOT_TELL.search(text or "") else "wrong"
+        return color_status(names, *truth)
+    return status(extract(text, attribute, True)[0], truth)
 
 
-def build_review(truth, outputs, overrides):
-    rows = []
-    for fname, resp in outputs.items():
-        if fname not in truth.index:
-            print(f"WARNING: {fname} is in the outputs but not in the truth table; skipped")
-            continue
-        desc = resp.get("description", "")
-        for attr in ATTRIBUTES:
-            t = truth.loc[fname, attr]
-            if pd.isna(t) or str(t).strip().upper() in ("", "NA"):
-                continue  # not applicable for this garment (e.g. neckline on a cardigan)
-            fu_text = resp.get(f"followup_{attr}", "")
-            fp_val, fp_flag = extract(desc, attr, is_followup=False)
-            fu_val, fu_flag = extract(fu_text, attr, is_followup=True)
-
-            ov = overrides.get((fname, attr), {})
-            fp_used = apply_override(ov["fp_override"]) if "fp_override" in ov else fp_val
-            fu_used = apply_override(ov["fu_override"]) if "fu_override" in ov else fu_val
-
-            fp_status = status(fp_used, t)
-            fu_status = status(fu_used, t)
-            if fu_status == "not mentioned":
-                fu_status = "no answer"
-
-            rows.append({
-                "filename": fname,
-                "attribute": attr,
-                "truth": t,
-                "fp_auto": fp_val or "",
-                "fp_override": ov.get("fp_override", ""),
-                "fp_status": fp_status,
-                "followup_answer": fu_text,
-                "fu_auto": fu_val or "",
-                "fu_override": ov.get("fu_override", ""),
-                "fu_status": fu_status,
-                "needs_review": "yes" if (fp_flag or fu_flag) and not ov else "",
-            })
-    return pd.DataFrame(rows)
+def load_labels():
+    return pd.read_csv(LABELS_PATH)
 
 
-def pct(num, den):
-    return f"{num}/{den} ({num / den:.0%})" if den else "–"
-
-
-def summarize(review):
-    out = []
-    groups = [(a, review[review.attribute == a]) for a in ATTRIBUTES] + [("ALL", review)]
-    for attr, g in groups:
-        fp_mentioned = g[g.fp_status != "not mentioned"]
-        fp_correct = g[g.fp_status == "correct"]
-        fu_answered = g[g.fu_status != "no answer"]
-        missing = g[g.fp_status == "not mentioned"]
-        recovered = missing[missing.fu_status == "correct"]
-        flipped = fp_correct[fp_correct.fu_status == "wrong"]
-        out.append({
-            "attribute": attr,
-            "n": len(g),
-            "first-pass coverage (mentioned)": pct(len(fp_mentioned), len(g)),
-            "first-pass accuracy (of mentioned)": pct(len(fp_correct), len(fp_mentioned)),
-            "follow-up answer rate": pct(len(fu_answered), len(g)),
-            "follow-up accuracy (of answered)": pct((fu_answered.fu_status == "correct").sum(), len(fu_answered)),
-            "recoverability: missing -> correct after follow-up": pct(len(recovered), len(missing)),
-            "reliability: first-pass correct -> follow-up wrong": pct(len(flipped), len(fp_correct)),
-        })
-    return pd.DataFrame(out)
+def load_answers():
+    """{filename: {prompt_id: answer}}. The latest answer wins, so descriptions use the "in detail" version."""
+    answers = {}
+    for path in RAW_PATHS:
+        with open(path) as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    answers.setdefault(r["filename"], {})[r["prompt_id"]] = r["response"]
+    return answers
 
 
 def main():
-    for p in (TRUTH_PATH, OUTPUTS_PATH):
-        if not os.path.exists(p):
-            sys.exit(f"Can't find {p}. Run this from inside spec-project-2026/ "
-                     f"and put the Colab output at {OUTPUTS_PATH}.")
-
-    truth = load_truth()
-    outputs = load_outputs()
-    overrides = load_overrides()
-    review = build_review(truth, outputs, overrides)
-    summary = summarize(review)
-    descriptions = pd.DataFrame(
-        [{"filename": f, "description": r.get("description", "")} for f, r in outputs.items()])
-
-    os.makedirs(os.path.dirname(REVIEW_PATH), exist_ok=True)
-    with pd.ExcelWriter(REVIEW_PATH, engine="openpyxl") as xw:
-        review.to_excel(xw, sheet_name="review", index=False)
-        summary.to_excel(xw, sheet_name="summary", index=False)
-        descriptions.to_excel(xw, sheet_name="descriptions", index=False)
-        ws = xw.sheets["review"]
-        widths = {"A": 46, "B": 14, "C": 12, "D": 12, "E": 12, "F": 14, "G": 50, "H": 12, "I": 12, "J": 12, "K": 12}
-        for col, w in widths.items():
-            ws.column_dimensions[col].width = w
-        ws.freeze_panes = "C2"
-        xw.sheets["descriptions"].column_dimensions["A"].width = 46
-        xw.sheets["descriptions"].column_dimensions["B"].width = 120
-
-    pd.set_option("display.width", 250, "display.max_columns", 20)
-    print(f"Scored {len(outputs)} photos, {len(review)} attribute checks "
-          f"({len(overrides)} manual overrides applied).\n")
-    print(summary.to_string(index=False))
-    print(f"\n{(review.needs_review == 'yes').sum()} rows flagged needs_review = yes.")
-    print(f"Wrote {REVIEW_PATH}")
+    labels = load_labels()
+    answers = load_answers()
+    rows = []
+    for _, r in labels[labels.excluded == "no"].iterrows():
+        a = answers[r.filename]
+        top, other = split_colors(r.top_color), split_colors(r.other_colors)
+        for attr in ATTRIBUTES:
+            if attr != "color" and pd.isna(r[attr]):
+                continue  # not applicable, e.g. neckline on an open cardigan
+            description = a["description"]
+            if attr == "color":
+                names = DESC_COLOR_OVERRIDES.get(r.photo_id, named_colors(description))
+                desc_status, desc_value = color_status(names, top, other), ", ".join(sorted(names))
+                truth, shown, followup = (top, other), f"{r.top_color} + {r.other_colors}", "color_final"
+            else:
+                value = extract(description, attr, False)[0]
+                value = DESC_OVERRIDES.get(r.photo_id, {}).get(attr, value) if attr in DESC_OVERRIDES.get(r.photo_id, {}) else value
+                desc_status, desc_value = status(value, r[attr]), value or ""
+                truth, shown, followup = r[attr], r[attr], f"followup_{attr}"
+            row = dict(photo_id=r.photo_id, filename=r.filename, attribute=attr, truth=shown,
+                       description_value=desc_value, description_status=desc_status,
+                       followup_answer=a[followup], followup_status=score_followup(a[followup], attr, truth),
+                       memory_answer=a[f"memory_{attr}"], memory_status=score_followup(a[f"memory_{attr}"], attr, truth))
+            if attr == "material":  # lenient variant: denim counts as cotton
+                row["followup_lenient"] = "correct" if (extract(a[followup], attr, True)[0] == "denim" and r[attr] == "cotton") else row["followup_status"]
+            rows.append(row)
+    os.makedirs(os.path.dirname(SCORED_PATH), exist_ok=True)
+    pd.DataFrame(rows).to_csv(SCORED_PATH, index=False)
+    print(f"Scored {len(set(x['photo_id'] for x in rows))} photos, {len(rows)} attribute checks. Wrote {SCORED_PATH}")
 
 
 if __name__ == "__main__":

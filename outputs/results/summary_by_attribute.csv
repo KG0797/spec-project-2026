@@ -1,0 +1,8 @@
+attribute,n,description_mentioned,description_correct,followup_answered,followup_correct,majority_label,majority_correct
+pattern,58,18,16,58,43,pure color,29
+color,58,58,53,58,53,,
+neckline,51,10,4,51,13,round,25
+sleeve_length,58,34,28,58,20,sleeveless,21
+material,58,5,2,55,29,cotton,43
+fit,58,11,9,58,33,loose,34
+ALL,341,136,112,338,191,,

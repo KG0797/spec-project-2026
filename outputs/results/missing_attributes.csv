@@ -1,0 +1,8 @@
+group,n,followup_answered,followup_correct,memory_answered,memory_correct
+pattern,40,40,28,39,28
+neckline,41,41,8,41,8
+sleeve_length,24,24,9,24,6
+material,53,50,26,3,3
+fit,47,47,25,47,23
+ALL,205,202,96,154,68
+ALL except material,152,152,70,151,65

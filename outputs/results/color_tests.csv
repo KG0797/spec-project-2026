@@ -1,0 +1,5 @@
+prompt_id,question,n,correct,answers_naming_2plus_colors
+followup_color,One main color (October),58,51,0
+color_v2,Main + other colors,58,48,19
+color_final,List all colors (used for results),58,53,0
+memory_color,"Main color, sees the description",58,51,3

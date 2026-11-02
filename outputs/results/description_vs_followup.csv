@@ -1,0 +1,9 @@
+group,n,description_correct,followup_correct,memory_correct,correct_to_wrong_followup,wrong_to_correct_followup,correct_to_wrong_memory,wrong_to_correct_memory
+pattern,18,16,15,16,1,0,0,0
+color,58,53,53,51,3,3,3,1
+neckline,10,4,5,5,1,2,0,1
+sleeve_length,34,28,11,27,17,0,2,1
+material,5,2,3,2,0,1,0,0
+fit,11,9,8,8,1,0,1,0
+ALL,136,112,95,109,23,6,6,3
+ALL except sleeve and color,44,31,31,31,3,3,1,1
